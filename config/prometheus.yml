@@ -1,0 +1,35 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: []
+          # Tambahkan IP:port Alertmanager di sini jika sudah diinstall
+
+rule_files: []
+  # - "alert_rules.yml"
+
+scrape_configs:
+  # Prometheus memonitor dirinya sendiri
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # Node Exporter — metrik host Docker
+  - job_name: "node-exporter"
+    static_configs:
+      - targets: ["node-exporter:9100"]
+
+  # cAdvisor — metrik per-container
+  - job_name: "cadvisor"
+    static_configs:
+      - targets: ["cadvisor:8080"]
+
+  # Target eksternal (server lain di luar Docker) — via file-based
+  # service discovery, taruh file JSON di folder targets/
+  - job_name: "node-exporter-remote"
+    file_sd_configs:
+      - files:
+          - "/etc/prometheus/targets/*.json"
